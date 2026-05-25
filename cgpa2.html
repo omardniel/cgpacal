@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pengiraan CGPA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+ 
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+ 
+    .header { margin-bottom: 1.5rem; }
+    .header h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+    .header p { font-size: 13px; color: #666; margin-top: 4px; }
+ 
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+ 
+    .stat {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #e5e5e5;
+    }
+ 
+    .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+    .stat-val.good { color: #0F6E56; }
+    .stat-val.warn { color: #BA7517; }
+    .stat-val.bad { color: #A32D2D; }
+ 
+    .card {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+ 
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    .sem-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+ 
+    .sem-tab {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 13px;
+      cursor: pointer;
+      background: white;
+      color: #666;
+      transition: all 0.15s;
+    }
+ 
+    .sem-tab:hover { background: #f5f5f5; }
+    .sem-tab.active { background: #E1F5EE; border-color: #5DCAA5; color: #085041; font-weight: 500; }
+    .sem-tab.add-sem { border-style: dashed; }
+ 
+    .col-head {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) 80px 100px 36px;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+ 
+    .col-head span { font-size: 11px; color: #aaa; padding: 0 4px; }
+ 
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) 80px 100px 36px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+ 
+    .row input, .row select {
+      width: 100%;
+      font-size: 13px;
+      padding: 7px 10px;
+      height: 36px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+ 
+    .row input:focus, .row select:focus { border-color: #1D9E75; }
+ 
+    .del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #bbb;
+      font-size: 20px;
+      height: 36px;
+      width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+ 
+    .del:hover { background: #FCEBEB; color: #A32D2D; }
+ 
+    .btn-add {
+      background: none;
+      border: 1px dashed #ccc;
+      border-radius: 8px;
+      width: 100%;
+      padding: 9px;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: all 0.15s;
+    }
+ 
+    .btn-add:hover { background: #f5f5f5; border-color: #aaa; }
+ 
+    .btn-row { display: flex; gap: 8px; margin-top: 0.5rem; }
+ 
+    .btn-primary {
+      background: #1D9E75;
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+ 
+    .btn-primary:hover { background: #0F6E56; }
+ 
+    .btn-sec {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #666;
+      transition: background 0.15s;
+    }
+ 
+    .btn-sec:hover { background: #f5f5f5; }
+ 
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+ 
+    .result-table th {
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #aaa;
+      font-weight: 500;
+      border-bottom: 1px solid #eee;
+    }
+ 
+    .result-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #1a1a1a;
+    }
+ 
+    .result-table tr:last-child td {
+      border-bottom: none;
+      font-weight: 600;
+      background: #f9f9f9;
+    }
+ 
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+ 
+    .badge-good { background: #E1F5EE; color: #085041; }
+    .badge-warn { background: #FAEEDA; color: #633806; }
+    .badge-bad  { background: #FCEBEB; color: #791F1F; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+ 
+    <div class="header">
+      <h1>Sistem Pengiraan CGPA</h1>
+      <p>Masukkan subjek dan gred untuk setiap semester</p>
+    </div>
+ 
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">CGPA keseluruhan</div>
+        <div class="stat-val" id="stat-cgpa">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Jumlah kredit</div>
+        <div class="stat-val" id="stat-kredit">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Status</div>
+        <div class="stat-val" id="stat-status" style="font-size:13px;padding-top:6px">—</div>
+      </div>
+    </div>
+ 
+    <div class="sem-tabs" id="sem-tabs"></div>
+ 
+    <div class="card">
+      <div class="card-title">&#128214; <span id="sem-title">Semester 1</span></div>
+      <div class="col-head">
+        <span>Nama subjek</span>
+        <span>Kredit</span>
+        <span>Gred</span>
+        <span></span>
+      </div>
+      <div id="rows-container"></div>
+      <button class="btn-add" onclick="addRow()">+ Tambah subjek</button>
+    </div>
+ 
+    <div class="btn-row">
+      <button class="btn-primary" onclick="kira()">Kira CGPA</button>
+      <button class="btn-sec" onclick="resetAll()">Set semula</button>
+    </div>
+ 
+    <div class="card hidden" id="result-card" style="margin-top:1rem">
+      <div class="card-title">&#128202; Keputusan</div>
+      <table class="result-table" id="result-table">
+        <thead>
+          <tr>
+            <th>Semester</th>
+            <th>Bil. Subjek</th>
+            <th>Kredit</th>
+            <th>GPA</th>
+          </tr>
+        </thead>
+        <tbody id="result-body"></tbody>
+      </table>
+    </div>
+ 
+  </div>
+ 
+  <script>
+    const GRADS = {
+      'A+': 4.0, 'A': 4.0, 'A-': 3.7,
+      'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+      'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+      'D': 1.0, 'F': 0.0
+    };
+ 
+    const GRED_OPTS = ['A+','A','A-','B+','B','B-','C+','C','C-','D','F'];
+ 
+    let semesters = [[]];
+    let activeSem = 0;
+ 
+    function renderTabs() {
+      const tc = document.getElementById('sem-tabs');
+      tc.innerHTML = '';
+      semesters.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'sem-tab' + (i === activeSem ? ' active' : '');
+        btn.textContent = 'Semester ' + (i + 1);
+        btn.onclick = () => { saveCurrent(); activeSem = i; renderRows(); renderTabs(); };
+        tc.appendChild(btn);
+      });
+      const add = document.createElement('button');
+      add.className = 'sem-tab add-sem';
+      add.textContent = '+ Semester';
+      add.onclick = () => {
+        saveCurrent();
+        semesters.push([]);
+        activeSem = semesters.length - 1;
+        renderRows();
+        renderTabs();
+      };
+      tc.appendChild(add);
+    }
+ 
+    function saveCurrent() {
+      const rows = document.querySelectorAll('.subj-row');
+      semesters[activeSem] = Array.from(rows).map(r => ({
+        nama: r.querySelector('.f-nama').value,
+        kredit: r.querySelector('.f-kredit').value,
+        gred: r.querySelector('.f-gred').value
+      }));
+    }
+ 
+    function renderRows() {
+      document.getElementById('sem-title').textContent = 'Semester ' + (activeSem + 1);
+      const c = document.getElementById('rows-container');
+      c.innerHTML = '';
+      const data = semesters[activeSem].length ? semesters[activeSem] : [{}];
+      data.forEach(d => addRow(d));
+    }
+ 
+    function addRow(data = {}) {
+      const c = document.getElementById('rows-container');
+      const div = document.createElement('div');
+      div.className = 'row subj-row';
+      const gredOpts = GRED_OPTS.map(g =>
+        `<option value="${g}"${data.gred === g ? ' selected' : ''}>${g}</option>`
+      ).join('');
+      div.innerHTML = `
+        <input class="f-nama" placeholder="cth: Matematik Diskret" value="${data.nama || ''}">
+        <input class="f-kredit" type="number" min="1" max="6" step="0.5" placeholder="3" value="${data.kredit || ''}">
+        <select class="f-gred">${gredOpts}</select>
+        <button class="del" onclick="this.closest('.subj-row').remove()" title="Padam">&times;</button>
+      `;
+      c.appendChild(div);
+    }
+ 
+    function kiraGPA(subjek) {
+      let totKredit = 0, totPoin = 0;
+      subjek.forEach(s => {
+        const k = parseFloat(s.kredit);
+        const g = GRADS[s.gred];
+        if (!isNaN(k) && g !== undefined) {
+          totKredit += k;
+          totPoin += k * g;
+        }
+      });
+      return totKredit > 0 ? { gpa: totPoin / totKredit, kredit: totKredit } : { gpa: 0, kredit: 0 };
+    }
+ 
+    function kira() {
+      saveCurrent();
+      let grandKredit = 0, grandPoin = 0;
+      const tbody = document.getElementById('result-body');
+      tbody.innerHTML = '';
+      let adaData = false;
+ 
+      semesters.forEach((sem, i) => {
+        const valid = sem.filter(s => s.nama && s.kredit && s.gred);
+        if (!valid.length) return;
+        adaData = true;
+        const { gpa, kredit } = kiraGPA(valid);
+        grandKredit += kredit;
+        grandPoin += gpa * kredit;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>Semester ${i + 1}</td>
+          <td>${valid.length} subjek</td>
+          <td>${kredit.toFixed(1)}</td>
+          <td><strong>${gpa.toFixed(2)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+ 
+      if (!adaData) { alert('Sila isi sekurang-kurangnya satu subjek!'); return; }
+ 
+      const cgpa = grandPoin / grandKredit;
+      const cgpaStr = cgpa.toFixed(2);
+ 
+      const sc = document.getElementById('stat-cgpa');
+      sc.textContent = cgpaStr;
+      sc.className = 'stat-val' + (cgpa >= 3.5 ? ' good' : cgpa >= 2.0 ? ' warn' : ' bad');
+      document.getElementById('stat-kredit').textContent = grandKredit.toFixed(0);
+ 
+      let status, cls;
+      if (cgpa >= 3.5)      { status = 'Cemerlang ✦'; cls = 'badge-good'; }
+      else if (cgpa >= 3.0) { status = 'Kepujian';    cls = 'badge-good'; }
+      else if (cgpa >= 2.0) { status = 'Lulus';       cls = 'badge-warn'; }
+      else                  { status = 'Perlu usaha';  cls = 'badge-bad';  }
+ 
+      document.getElementById('stat-status').innerHTML = `<span class="badge ${cls}">${status}</span>`;
+ 
+      const trTotal = document.createElement('tr');
+      trTotal.innerHTML = `
+        <td>CGPA keseluruhan</td>
+        <td>—</td>
+        <td>${grandKredit.toFixed(0)}</td>
+        <td>${cgpaStr}</td>
+      `;
+      tbody.appendChild(trTotal);
+      document.getElementById('result-card').classList.remove('hidden');
+    }
+ 
+    function resetAll() {
+      semesters = [[]]; activeSem = 0;
+      renderRows(); renderTabs();
+      document.getElementById('stat-cgpa').textContent = '—';
+      document.getElementById('stat-kredit').textContent = '0';
+      document.getElementById('stat-status').textContent = '—';
+      document.getElementById('result-card').classList.add('hidden');
+    }
+ 
+    renderTabs();
+    renderRows();
+  </script>
+</body>
+</html>
+ 
